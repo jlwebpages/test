@@ -142,7 +142,8 @@ async function get_nfl_playoff_teams(year,mode)
 
    try
    {
-      fetch_response = await fetch(cors_proxy_url,{signal: AbortSignal.timeout(10000)});
+      //fetch_response = await fetch(cors_proxy_url,{signal: AbortSignal.timeout(10000)});
+      fetch_response = await fetch(cors_proxy_url);
 
       if (fetch_response.ok == true) // Was the fetch successful?
       {
