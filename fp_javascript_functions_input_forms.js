@@ -1355,18 +1355,11 @@ function build_regular_season_form()
    d.writeln('   nfl_odds_url_array[sportsline] = new URL(cors_proxy_url);');
    d.writeln('   nfl_odds_url_array[sportsline].searchParams.set("url",sportsline_url.toString());');
    d.writeln('');
-   d.writeln('   // Get the NFL Odds from the internet.');
+   d.writeln('   // Get the NFL Odds from the internet.');;
    d.writeln('');
    d.writeln('   try');
    d.writeln('   {');
-   d.writeln('      if (is_older_iPad() == true)');
-   d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source]);');
-   d.writeln('      }');
-   d.writeln('      else');
-   d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
-   d.writeln('      }');
+   d.writeln('      fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
    d.writeln('');
    d.writeln('      if (fetch_response.ok == true) // Was the fetch successful?');
    d.writeln('      {');
@@ -3749,18 +3742,11 @@ function build_postseason_form()
    d.writeln('   nfl_odds_url_array[sportsline] = new URL(cors_proxy_url);');
    d.writeln('   nfl_odds_url_array[sportsline].searchParams.set("url",sportsline_url.toString());');
    d.writeln('');
-   d.writeln('   // Get the NFL Odds from the internet.');
+   d.writeln('   // Get the NFL Odds from the internet.');;
    d.writeln('');
    d.writeln('   try');
    d.writeln('   {');
-   d.writeln('      if (is_older_iPad() == true)');
-   d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source]);');
-   d.writeln('      }');
-   d.writeln('      else');
-   d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
-   d.writeln('      }');
+   d.writeln('      fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
    d.writeln('');
    d.writeln('      if (fetch_response.ok == true) // Was the fetch successful?');
    d.writeln('      {');
@@ -4801,15 +4787,4 @@ function validate_password()
       top.focus_element(password);
       return false;
    }
-}
-
-
-function is_older_iPad()
-{
-   if ( (navigator.userAgent.toLowerCase().indexOf("mobile") != -1) && (navigator.platform.toLowerCase().indexOf("ipad") != -1) )
-   {
-      return true;
-   }
-
-   return false;
 }

@@ -89,17 +89,13 @@ function display_last_modified (last_modified_document, display_document)
 
 async function get_nfl_playoff_teams(year,mode)
 {
+   var cors_proxy_url        = new URL("https://cors-proxy.jlwebpages.workers.dev/"); // cors-proxy is on cloudflare.com
    var fetch_error           = "";
    var fetch_response        = null;
-   var nfl_playoff_teams     = null;
-   var nfl_playoff_teams_url = new URL("https://site.api.espn.com/apis/v2/sports/football/nfl/standings");
-   var suppress_alerts       = true;  //JL
+   var nfl_playoff_teams     = "";
+   var nfl_playoff_teams_url = new URL("https://www.espn.com/nfl/standings/_/view/playoff");
+   var suppress_alerts       = true;
 
-
-   // Add parameters to nfl_playoff_teams_url
-
-   nfl_playoff_teams_url.searchParams.set("season",year);
-   nfl_playoff_teams_url.searchParams.set("no_cache",Date.now());
 
    // Don't get this year's playoff teams if Week 1 games have not been completed yet because the fetch call might return last year's playoff teams.
 
@@ -123,6 +119,21 @@ async function get_nfl_playoff_teams(year,mode)
       return;
    }
 
+   // Set nfl_playoff_teams_url and cors_proxy_url
+
+   if ( (year == top.fp_year) && (top.season_over == false) )
+   {
+      nfl_playoff_teams_url.href = "https://www.espn.com/nfl/standings/_/view/playoff";
+   }
+   else
+   {
+      nfl_playoff_teams_url.href = "https://www.espn.com/nfl/standings/_/season/"+year+"/view/playoff";
+   }
+
+   nfl_playoff_teams_url.searchParams.set("no_cache",Date.now());
+
+   cors_proxy_url.searchParams.set("url",nfl_playoff_teams_url.toString());
+
    // Display loading indicator while fetch call is working.
 
    top.display_frame("fp_loading_indicator",0);
@@ -131,14 +142,8 @@ async function get_nfl_playoff_teams(year,mode)
 
    try
    {
-      if (is_older_iPad() == true)
-      {
-         fetch_response = await fetch(nfl_playoff_teams_url);
-      }
-      else
-      {
-         fetch_response = await fetch(nfl_playoff_teams_url,{signal: AbortSignal.timeout(10000)});
-      }
+      //fetch_response = await fetch(cors_proxy_url,{signal: AbortSignal.timeout(10000)});
+      fetch_response = await fetch(cors_proxy_url);
 
       if (fetch_response.ok == true) // Was the fetch successful?
       {
@@ -163,7 +168,7 @@ async function get_nfl_playoff_teams(year,mode)
       }
       else // fetch returned an HTTP error (e.g., 404, 500).
       {
-         fetch_error = (await fetch_response.text()) || fetch_response.statusText || "Unknown error";
+         fetch_error = await fetch_response.text() || fetch_response.statusText || "Unknown error";
 
          if (suppress_alerts == false) alert("\"get_nfl_playoff_teams\" failed ("+fetch_response.status+"):\n\n"+fetch_error);
 
@@ -181,7 +186,7 @@ async function get_nfl_playoff_teams(year,mode)
    }
    catch(e)
    {
-      if ( (fetch_response == null || fetch_response.ok == false) && (suppress_alerts == false) ) alert("\"get_nfl_playoff_teams\" failed");
+      if (suppress_alerts == false) alert("\"get_nfl_playoff_teams\" failed.");
 
       if (mode != "main")
       {
@@ -256,51 +261,153 @@ function is_portrait()
 
 function process_nfl_playoff_teams(nfl_playoff_teams,year)
 {
-   var AFC_teams               = null;
-   var NFC_teams               = null;
-   var number_of_playoff_teams = 0;
-   var playoff_team_seeds      = {1997: {AFC: {   "Chiefs": 1,   "Steelers": 2,   "Patriots": 3,    "Broncos": 4,    "Jaguars": 5,   "Dolphins": 6 },
-                                         NFC: {    "49ers": 1,    "Packers": 2,     "Giants": 3, "Buccaneers": 4,      "Lions": 5,    "Vikings": 6 }},
-                                  1998: {AFC: {  "Broncos": 1,       "Jets": 2,    "Jaguars": 3,   "Dolphins": 4,      "Bills": 5,   "Patriots": 6 },
-                                         NFC: {  "Vikings": 1,    "Falcons": 2,    "Cowboys": 3,      "49ers": 4,    "Packers": 5,  "Cardinals": 6 }},
-                                  1999: {AFC: {  "Jaguars": 1,      "Colts": 2,   "Seahawks": 3,     "Titans": 4,      "Bills": 5,   "Dolphins": 6 },
-                                         NFC: {     "Rams": 1, "Buccaneers": 2,   "Redskins": 3,    "Vikings": 4,    "Cowboys": 5,      "Lions": 6 }},
-                                  2000: {AFC: {   "Titans": 1,    "Raiders": 2,   "Dolphins": 3,     "Ravens": 4,    "Broncos": 5,      "Colts": 6 },
-                                         NFC: {   "Giants": 1,    "Vikings": 2,     "Saints": 3,     "Eagles": 4, "Buccaneers": 5,       "Rams": 6 }},
-                                  2001: {AFC: { "Steelers": 1,   "Patriots": 2,    "Raiders": 3,   "Dolphins": 4,     "Ravens": 5,       "Jets": 6 },
-                                         NFC: {     "Rams": 1,      "Bears": 2,     "Eagles": 3,    "Packers": 4,      "49ers": 5, "Buccaneers": 6 }},
-                                  2002: {AFC: {  "Raiders": 1,     "Titans": 2,   "Steelers": 3,       "Jets": 4,      "Colts": 5,     "Browns": 6 },
-                                         NFC: {   "Eagles": 1, "Buccaneers": 2,    "Packers": 3,      "49ers": 4,     "Giants": 5,    "Falcons": 6 }},
-                                  2003: {AFC: { "Patriots": 1,     "Chiefs": 2,      "Colts": 3,     "Ravens": 4,     "Titans": 5,    "Broncos": 6 },
-                                         NFC: {   "Eagles": 1,       "Rams": 2,   "Panthers": 3,    "Packers": 4,   "Seahawks": 5,    "Cowboys": 6 }},
-                                  2004: {AFC: { "Steelers": 1,   "Patriots": 2,      "Colts": 3,   "Chargers": 4,       "Jets": 5,    "Broncos": 6 },
-                                         NFC: {   "Eagles": 1,    "Falcons": 2,    "Packers": 3,   "Seahawks": 4,       "Rams": 5,    "Vikings": 6 }},
-                                  2005: {AFC: {    "Colts": 1,    "Broncos": 2,    "Bengals": 3,   "Patriots": 4,    "Jaguars": 5,   "Steelers": 6 },
-                                         NFC: { "Seahawks": 1,      "Bears": 2, "Buccaneers": 3,     "Giants": 4,   "Panthers": 5,   "Redskins": 6 }},
-                                  2006: {AFC: { "Chargers": 1,     "Ravens": 2,      "Colts": 3,   "Patriots": 4,       "Jets": 5,     "Chiefs": 6 },
-                                         NFC: {    "Bears": 1,     "Saints": 2,     "Eagles": 3,   "Seahawks": 4,    "Cowboys": 5,     "Giants": 6 }},
-                                  2007: {AFC: { "Patriots": 1,      "Colts": 2,   "Chargers": 3,   "Steelers": 4,    "Jaguars": 5,     "Titans": 6 },
-                                         NFC: {  "Cowboys": 1,    "Packers": 2,   "Seahawks": 3, "Buccaneers": 4,     "Giants": 5,   "Redskins": 6 }},
-                                  2008: {AFC: {   "Titans": 1,   "Steelers": 2,   "Dolphins": 3,   "Chargers": 4,      "Colts": 5,     "Ravens": 6 },
-                                         NFC: {   "Giants": 1,   "Panthers": 2,    "Vikings": 3,  "Cardinals": 4,    "Falcons": 5,     "Eagles": 6 }},
-                                  2009: {AFC: {    "Colts": 1,   "Chargers": 2,   "Patriots": 3,    "Bengals": 4,       "Jets": 5,     "Ravens": 6 },
-                                         NFC: {   "Saints": 1,    "Vikings": 2,    "Cowboys": 3,  "Cardinals": 4,    "Packers": 5,     "Eagles": 6 }},
-                                  2010: {AFC: { "Patriots": 1,   "Steelers": 2,      "Colts": 3,     "Chiefs": 4,     "Ravens": 5,       "Jets": 6 },
-                                         NFC: {  "Falcons": 1,      "Bears": 2,     "Eagles": 3,   "Seahawks": 4,     "Saints": 5,    "Packers": 6 }},
-                                  2011: {AFC: { "Patriots": 1,     "Ravens": 2,     "Texans": 3,    "Broncos": 4,   "Steelers": 5,    "Bengals": 6 },
-                                         NFC: {  "Packers": 1,      "49ers": 2,     "Saints": 3,     "Giants": 4,    "Falcons": 5,      "Lions": 6 }},
-                                  2012: {AFC: {  "Broncos": 1,   "Patriots": 2,     "Texans": 3,     "Ravens": 4,      "Colts": 5,    "Bengals": 6 },
-                                         NFC: {  "Falcons": 1,      "49ers": 2,    "Packers": 3,   "Redskins": 4,   "Seahawks": 5,    "Vikings": 6 }},
-                                  2013: {AFC: {  "Broncos": 1,   "Patriots": 2,    "Bengals": 3,      "Colts": 4,     "Chiefs": 5,   "Chargers": 6 },
-                                         NFC: { "Seahawks": 1,   "Panthers": 2,     "Eagles": 3,    "Packers": 4,      "49ers": 5,     "Saints": 6 }}};
-   var seed                    = 0;
-   var seed_count              = 0;
-   var suppress_alerts         = true;  //JL
-   var team_logo               = "";
-   var team_name               = "";
-   var team_record             = "";
-   var tooltip                 = "";
+   var AFC_teams                    = null;
+   var index_end                    = -1;
+   var index_start                  = -1;
+   var NFC_teams                    = null;
+   var number_of_playoff_teams      = 0;
+   var number_of_rs_weeks_completed = 0;
+   var possible_team_record_indexes = [17,18,36,37,38,44,45,46,47,48,49,50];
+   var suppress_alerts              = true;
+   var team_logo                    = "";
+   var team_losses                  = 0;
+   var team_record                  = "";
+   var team_record_index            = null;
+   var team_ties                    = 0;
+   var team_wins                    = 0;
+   var tooltip                      = "";
+   var tooltip_index_high           = 100;
+   var tooltip_index_low            = 0;
+   var total_team_record_games      = 0;
 
+
+   // Special handling of playoff years that are inaccurate on the ESPN website.
+
+   if ( (year >= 1997) && (year <= 2001) )
+   {
+      var _1997_AFC_team_names   = ["Kansas City Chiefs","Pittsburgh Steelers","New England Patriots","Denver Broncos","Jacksonville Jaguars","Miami Dolphins"];
+      var _1997_AFC_team_records = ["13-3",              "11-5",               "10-6",                "12-4",          "11-5",                "9-7"           ];
+      var _1997_NFC_team_names   = ["San Francisco 49ers","Green Bay Packers","New York Giants","Tampa Bay Buccaneers","Detroit Lions","Minnesota Vikings"];
+      var _1997_NFC_team_records = ["13-3",               "13-3",             "10-5-1",         "10-6",                "9-7",          "9-7"              ];
+
+      var _1998_AFC_team_names   = ["Denver Broncos","New York Jets","Jacksonville Jaguars","Miami Dolphins","Buffalo Bills","New England Patriots"];      
+      var _1998_AFC_team_records = ["14-2",          "12-4",         "11-5",                "10-6",          "10-6",         "9-7"                 ];
+      var _1998_NFC_team_names   = ["Minnesota Vikings","Atlanta Falcons","Dallas Cowboys","San Francisco 49ers","Green Bay Packers","Arizona Cardinals"];
+      var _1998_NFC_team_records = ["15-1",             "14-2",           "10-6",          "12-4",               "11-5",             "9-7"              ];
+
+      var _1999_AFC_team_names   = ["Jacksonville Jaguars","Indianapolis Colts","Seattle Seahawks","Tennessee Titans","Buffalo Bills","Miami Dolphins"];
+      var _1999_AFC_team_records = ["14-2",                "13-3",              "9-7",             "13-3",            "11-5",         "9-7"           ];
+      var _1999_NFC_team_names   = ["St. Louis Rams","Tampa Bay Buccaneers","Washington Redskins","Minnesota Vikings","Dallas Cowboys","Detroit Lions"];
+      var _1999_NFC_team_records = ["13-3",          "11-5",                "10-6",               "10-6",             "8-8",           "8-8"          ];
+
+      var _2000_AFC_team_names   = ["Tennessee Titans","Oakland Raiders","Miami Dolphins","Baltimore Ravens","Denver Broncos","Indianapolis Colts"];
+      var _2000_AFC_team_records = ["13-3",            "12-4",           "11-5",          "12-4",            "11-5",          "10-6"              ];
+      var _2000_NFC_team_names   = ["New York Giants","Minnesota Vikings","New Orleans Saints","Philadelphia Eagles","Tampa Bay Buccaneers","St. Louis Rams"];
+      var _2000_NFC_team_records = ["12-4",           "11-5",             "10-6",              "11-5",               "10-6",                "10-6"          ];
+
+      var _2001_AFC_team_names   = ["Pittsburgh Steelers","New England Patriots","Oakland Raiders","Miami Dolphins","Baltimore Ravens","New York Jets"];
+      var _2001_AFC_team_records = ["13-3",               "11-5",                "10-6",           "11-5",          "10-6",            "10-6"         ];
+      var _2001_NFC_team_names   = ["St. Louis Rams","Chicago Bears","Philadelphia Eagles","Green Bay Packers","San Francisco 49ers","Tampa Bay Buccaneers"];
+      var _2001_NFC_team_records = ["14-2",          "13-3",         "11-5",               "12-4",             "12-4",               "9-7"                 ];
+
+      var AFC_team_names         = "";
+      var AFC_team_records       = "";
+      var NFC_team_names         = "";
+      var NFC_team_records       = "";
+      var short_team_name        = "";
+
+
+      if (year == 1997)
+      {
+         AFC_team_names   = _1997_AFC_team_names;
+         AFC_team_records = _1997_AFC_team_records;
+         NFC_team_names   = _1997_NFC_team_names;
+         NFC_team_records = _1997_NFC_team_records;
+      }
+      else if (year == 1998)
+      {
+         AFC_team_names   = _1998_AFC_team_names;
+         AFC_team_records = _1998_AFC_team_records;
+         NFC_team_names   = _1998_NFC_team_names;
+         NFC_team_records = _1998_NFC_team_records;
+      }
+      else if (year == 1999)
+      {
+         AFC_team_names   = _1999_AFC_team_names;
+         AFC_team_records = _1999_AFC_team_records;
+         NFC_team_names   = _1999_NFC_team_names;
+         NFC_team_records = _1999_NFC_team_records;
+      }
+      else if (year == 2000)
+      {
+         AFC_team_names   = _2000_AFC_team_names;
+         AFC_team_records = _2000_AFC_team_records;
+         NFC_team_names   = _2000_NFC_team_names;
+         NFC_team_records = _2000_NFC_team_records;
+      }
+      else if (year == 2001)
+      {
+         AFC_team_names   = _2001_AFC_team_names;
+         AFC_team_records = _2001_AFC_team_records;
+         NFC_team_names   = _2001_NFC_team_names;
+         NFC_team_records = _2001_NFC_team_records;
+      }
+
+      for (var i = 0; i < AFC_team_names.length; i++)
+      {
+         // Update AFC and NFC HTML table cells with team logos and team records.
+
+         short_team_name = AFC_team_names[i].split(" ").pop();
+         team_logo       = short_team_name+".png"
+         tooltip         = AFC_team_names[i]
+
+         if (short_team_name == "Jets")
+         {
+            // Randomly pick 1 of 2 Jets logos.
+
+            if (Math.floor(Math.random()*2)+1 == 2) team_logo = short_team_name+"2.png"
+         }
+
+         document.getElementById("AFC_"+(i+1)).innerHTML = "<img src=\"team_logos/"+team_logo+"\" title=\""+tooltip+"\"><p style=\"margin-top: -3px; margin-bottom: 0px\">"+AFC_team_records[i]+"</p>";
+
+         short_team_name = NFC_team_names[i].split(" ").pop();
+         team_logo       = short_team_name+".png"
+         tooltip         = NFC_team_names[i];
+
+         if ( (short_team_name == "Giants") || (short_team_name == "Rams") )
+         {
+            // Randomly pick 1 of 2 Giants or 1 of 2 Rams logos.
+
+            if (Math.floor(Math.random()*2)+1 == 2) team_logo = short_team_name+"2.png"
+         }
+
+         document.getElementById("NFC_"+(i+1)).innerHTML = "<img src=\"team_logos/"+team_logo+"\" title=\""+tooltip+"\"><p style=\"margin-top: -3px; margin-bottom: 0px\">"+NFC_team_records[i]+"</p>";
+      }
+
+      // Make AFC Playoff Teams and NFC Playoff Teams visible.
+
+      document.getElementById("afc_playoff_teams").style.visibility = "visible";
+      document.getElementById("nfc_playoff_teams").style.visibility = "visible";
+
+      return true;
+   }
+
+   // Assign number of regular season weeks completed.
+
+   if (year == top.fp_year)
+   {
+      number_of_rs_weeks_completed = top.current_input_week - 1;
+
+      if (top.games_over == false) number_of_rs_weeks_completed--;
+
+      if (number_of_rs_weeks_completed > top.all_home_teams.length) number_of_rs_weeks_completed = top.all_home_teams.length;
+   }
+   else
+   {
+      number_of_rs_weeks_completed = 18
+
+      if (year <= 2020) number_of_rs_weeks_completed = 17;
+   }
 
    // Assign number of playoff teams.
 
@@ -308,7 +415,22 @@ function process_nfl_playoff_teams(nfl_playoff_teams,year)
 
    if (year <= 2019) number_of_playoff_teams = 6;
 
-   // Convert the nfl_odds string to a JavaScript object.
+   // Parse the nfl_playoff_teams string.
+
+   index_start = nfl_playoff_teams.indexOf("\"groups\":[");
+   index_end   = nfl_playoff_teams.indexOf(",\"notes\":[]}]}");
+
+   if ( (index_start == -1) || (index_end == -1) || (index_start > index_end) )
+   {
+      if (suppress_alerts == false) alert("Error getting NFL playoff teams from nfl_playoff_teams string.");
+
+      return false;
+   }
+
+   nfl_playoff_teams = nfl_playoff_teams.substring(index_start,index_end);
+   nfl_playoff_teams = "{" + nfl_playoff_teams + "}]}";
+
+   // Convert the nfl_playoff_teams string to a JavaScript object.
 
    try
    {
@@ -321,161 +443,213 @@ function process_nfl_playoff_teams(nfl_playoff_teams,year)
       return false;
    }
 
-   // Populate the src attribute of the webpage HTML img tags based on the AFC and NFC seeds from nfl_playoff_teams.
-
-   if (nfl_playoff_teams == undefined)
+   if (nfl_playoff_teams.groups == undefined)
    {
-      if (suppress_alerts == false) alert("nfl_playoff_teams is undefined.");
+      if (suppress_alerts == false) alert("nfl_playoff_teams object (groups) is undefined.");
 
       return false;
    }
-
-   if (Array.isArray(nfl_playoff_teams.children) == false)
+   else
    {
-      if (suppress_alerts == false) alert("nfl_playoff_teams children object is not an array.");
-
-      return false;
+      AFC_teams = nfl_playoff_teams.groups[0];
+      NFC_teams = nfl_playoff_teams.groups[1];
    }
 
-   AFC_teams = nfl_playoff_teams.children.find((conference)=>conference.abbreviation === "AFC");
+   // Populate the src attribute of the webpage HTML img tags based on the top seven seeds from nfl_playoff_teams.
 
-   if ( (AFC_teams == undefined) || (Array.isArray(AFC_teams.standings?.entries) == false) )
+   for (var i = 0; i < number_of_playoff_teams; i++)
    {
-      if (suppress_alerts == false) alert("AFC conference data not found.");
-
-      return false;
-   }
-
-   seed_count = 0;
-
-   for (entry of AFC_teams.standings.entries)
-   {
-      team_name = entry.team?.shortDisplayName || "";
-
-      if ( (year >= 1997) && (year <= 2013) )
+      if ( (AFC_teams.standings == undefined) || (NFC_teams.standings == undefined) )
       {
-         // Get the playoff team seed from the local array because the data from the ESPN website is invalid.
+         if (suppress_alerts == false) alert("nfl_playoff_teams object (standings) is undefined.");
 
-         seed = playoff_team_seeds[year]["AFC"][team_name] || 0;
-      }
-      else
-      {
-         seed = entry.stats?.find((stats) => stats.name === "playoffSeed")?.value || 0;
+         return false;
       }
 
-      if ( (seed >= 1) && (seed <= number_of_playoff_teams) )
+      if ( (AFC_teams.standings[i] == undefined) || (NFC_teams.standings[i] == undefined) )
       {
-         seed_count++;
+         if (suppress_alerts == false) alert("nfl_playoff_teams object (standings[i]) is undefined.");
 
-         tooltip = entry.team?.displayName || "";
+         return false;
+      }
 
-         if (validate_team_name(team_name) == false)
+      if ( (AFC_teams.standings[i].team == undefined) || (NFC_teams.standings[i].team == undefined) )
+      {
+         if (suppress_alerts == false) alert("nfl_playoff_teams object (team) is undefined.");
+
+         return false;
+      }
+
+      if ( (AFC_teams.standings[i].stats == undefined) || (NFC_teams.standings[i].stats == undefined) )
+      {
+         if (suppress_alerts == false) alert("nfl_playoff_teams object (stats) is undefined.");
+
+         return false;
+      }
+
+      if ( (AFC_teams.standings[i].team.shortDisplayName == undefined) || (NFC_teams.standings[i].team.shortDisplayName == undefined) )
+      {
+         if (suppress_alerts == false) alert("nfl_playoff_teams object (shortDisplayName) is undefined.");
+
+         return false;
+      }
+
+      if (NFC_teams.standings[i].team.displayName.toLowerCase().includes("washington") == true)
+      {
+         if (year <= 2019)
          {
-            if (suppress_alerts == false) alert("Error validating AFC team name.");
-
-            return false;
+            NFC_teams.standings[i].team.shortDisplayName = "Redskins";
          }
 
-         team_logo = team_name + ".png"
-
-         if (team_name == "Jets")
+         if ( (year == 2020) || (year == 2021) )
          {
-            // Randomly pick 1 of 2 Jets logos.
-
-            if (Math.floor(Math.random()*2)+1 == 2) team_logo = team_name + "2.png"
+            NFC_teams.standings[i].team.shortDisplayName = "Football Team";
          }
-
-         team_record = entry.stats?.find((stats) => stats.name === "overall")?.summary || "";
-
-         // Assign Steelers team record for 1997 because the data from the ESPN website is invalid.
-
-         if ( (year == 1997) && (team_name == "Steelers") ) team_record = "11-5";
-
-         document.getElementById("AFC_"+(seed)).innerHTML = "<img src=\"team_logos/"+team_logo+"\" title=\""+tooltip+"\"><p style=\"margin-top: -3px; margin-bottom: 0px\">"+team_record+"</p>";
-      }
-   };
-
-   if (seed_count < number_of_playoff_teams)
-   {
-      if (suppress_alerts == false) alert("Not all AFC playoff teams found.");
-
-      return false;
-   }
-
-   NFC_teams = nfl_playoff_teams.children.find((conference)=>conference.abbreviation === "NFC");
-
-   if ( (NFC_teams == undefined) || (Array.isArray(NFC_teams.standings?.entries) == false) )
-   {
-      if (suppress_alerts == false) alert("NFC conference data not found.");
-
-      return false;
-   }
-
-   seed_count = 0;
-
-   for (entry of NFC_teams.standings.entries)
-   {
-      team_name = entry.team?.shortDisplayName || "";
-
-      if ( (year >= 1997) && (year <= 2013) )
-      {
-         // Get the playoff team seed from the local array because the data on the ESPN website is invalid.
-
-         seed = playoff_team_seeds[year]["NFC"][team_name] || 0;
-      }
-      else
-      {
-         seed = entry.stats?.find((stats) => stats.name === "playoffSeed")?.value || 0;
       }
 
-      if ( (seed >= 1) && (seed <= number_of_playoff_teams) )
+      if ( (validate_team_name(AFC_teams.standings[i].team.shortDisplayName) == false) || (validate_team_name(NFC_teams.standings[i].team.shortDisplayName) == false) )
       {
-         seed_count++;
+         if (suppress_alerts == false) alert("Error validating team name");
 
-         tooltip = entry.team?.displayName || "";
+         return false;
+      }
 
-         if (tooltip.toLowerCase().includes("washington") == true)
+      // Identify which stats array element contains the team record.
+
+      for (var j = 0; j < possible_team_record_indexes.length; j++)
+      {
+         team_record_index = null;
+
+         // If the stats array element contains a "-" and is less than or equal to 6 characters, then it potentially contains the team record.
+
+         if ( (AFC_teams.standings[i].stats[possible_team_record_indexes[j]] != undefined)       &&
+              (AFC_teams.standings[i].stats[possible_team_record_indexes[j]].indexOf("-") != -1) &&
+              (AFC_teams.standings[i].stats[possible_team_record_indexes[j]].length <= 6)           )
          {
-            if (year <= 2019)
+            team_wins   = 0;
+            team_losses = 0;
+            team_ties   = 0;
+
+            team_record = AFC_teams.standings[i].stats[possible_team_record_indexes[j]];
+
+            // Set team_wins equal to the number before the first "-" in team_record.
+
+            team_wins = team_record.substring(0,team_record.indexOf("-"));
+
+            // Check to see if there's a second "-" in team_record.
+
+            team_record = team_record.substring(team_record.indexOf("-")+1);
+
+            if (team_record.indexOf("-") != -1)
             {
-               team_name = "Redskins";
-               tooltip   = "Washington Redskins";
+               // Set team_losses equal to the number before the second "-" in team_record.
+
+               team_losses = team_record.substring(0,team_record.indexOf("-"));
+
+               // Set team_ties equal to the number after the second "-" in team_record.
+
+               team_ties = team_record.substring(team_record.indexOf("-")+1);
+            }
+            else
+            {
+               // Set team_losses equal to the number after the first "-" in team_record.
+
+               team_losses = team_record;
             }
 
-            if ( (year == 2020) || (year == 2021) )
+            // If total team record games is within one of number_of_rs_weeks_completed, then save the stats array element index in team_record_index.
+
+            if ( (isNaN(team_wins) == false) && (isNaN(team_losses) == false) && (isNaN(team_ties) == false) )
             {
-               team_name = "Football Team";
-               tooltip   = "Washington Football Team";
+               total_team_record_games = parseInt(team_wins) + parseInt(team_losses) + parseInt(team_ties);
+
+               if ( (year == 2022) && (AFC_teams.standings[i].team.shortDisplayName == "Bills" || AFC_teams.standings[i].team.shortDisplayName == "Bengals" ) )
+               {
+                  if ( total_team_record_games >= number_of_rs_weeks_completed - 2)
+                  {
+                     team_record_index = possible_team_record_indexes[j];
+
+                     break;
+                  }
+               }
+               else
+               {
+                  if ( total_team_record_games >= number_of_rs_weeks_completed - 1)
+                  {
+                     team_record_index = possible_team_record_indexes[j];
+
+                     break;
+                  }
+               }
             }
          }
+      }
 
-         if (validate_team_name(team_name) == false)
+      if (team_record_index == null)
+      {
+         if (suppress_alerts == false) alert("Unable to identify which stats array element has the team record");
+
+         return false;
+      }
+
+      // Update AFC and NFC HTML table cells with team logos and team records using team_record_index.
+
+      tooltip = AFC_teams.standings[i].team.displayName;
+
+      for (var j = tooltip_index_low; j <= tooltip_index_high; j++)
+      {
+         if ( (AFC_teams.standings[i].stats[j] != undefined) && (AFC_teams.standings[i].stats[j].toLowerCase().includes("wins tie break") == true) )
          {
-            if (suppress_alerts == false) alert("Error validating NFC team name.");
-
-            return false;
+            tooltip = tooltip + ":  " + AFC_teams.standings[i].stats[j];
+            break;
          }
- 
-         team_logo = team_name + ".png"
+      }
 
-         if ( (team_name == "Giants") || (team_name == "Rams") )
+      team_logo = AFC_teams.standings[i].team.shortDisplayName+".png"
+
+      if (AFC_teams.standings[i].team.shortDisplayName == "Jets")
+      {
+         // Randomly pick 1 of 2 Jets logos.
+
+         if (Math.floor(Math.random()*2)+1 == 2) team_logo = AFC_teams.standings[i].team.shortDisplayName+"2.png"
+      }
+
+      document.getElementById("AFC_"+(i+1)).innerHTML = "<img src=\"team_logos/"+team_logo+"\" title=\""+tooltip+"\"><p style=\"margin-top: -3px; margin-bottom: 0px\">"+AFC_teams.standings[i].stats[team_record_index]+"</p>";
+
+      if (NFC_teams.standings[i].team.displayName.toLowerCase().includes("washington") == true)
+      {
+         if (year <= 2019)
          {
-            // Randomly pick 1 of 2 Giants or 1 of 2 Rams logos.
-
-            if (Math.floor(Math.random()*2)+1 == 2) team_logo = team_name + "2.png"
+            NFC_teams.standings[i].team.displayName = "Washington Redskins";
          }
 
-         team_record = entry.stats?.find((stats) => stats.name === "overall")?.summary || "";
+         if ( (year == 2020) || (year == 2021) )
+         {
+            NFC_teams.standings[i].team.displayName = "Washington Football Team";
+         }
+      }
 
-         document.getElementById("NFC_"+(seed)).innerHTML = "<img src=\"team_logos/"+team_logo+"\" title=\""+tooltip+"\"><p style=\"margin-top: -3px; margin-bottom: 0px\">"+team_record+"</p>";
-      };
-   };
+      tooltip = NFC_teams.standings[i].team.displayName;
 
-   if (seed_count < number_of_playoff_teams)
-   {
-      if (suppress_alerts == false) alert("Not all NFC playoff teams found.");
+      for (var j = tooltip_index_low; j <= tooltip_index_high; j++)
+      {
+         if ( (NFC_teams.standings[i].stats[j] != undefined) && (NFC_teams.standings[i].stats[j].toLowerCase().includes("wins tie break") == true) )
+         {
+            tooltip = tooltip + ":  " + NFC_teams.standings[i].stats[j];
+            break;
+         }
+      }
 
-      return false;
+      team_logo = NFC_teams.standings[i].team.shortDisplayName+".png"
+
+      if ( (NFC_teams.standings[i].team.shortDisplayName == "Giants") || (NFC_teams.standings[i].team.shortDisplayName == "Rams") )
+      {
+         // Randomly pick 1 of 2 Giants or 1 of 2 Rams logos.
+
+         if (Math.floor(Math.random()*2)+1 == 2) team_logo = NFC_teams.standings[i].team.shortDisplayName+"2.png"
+      }
+
+      document.getElementById("NFC_"+(i+1)).innerHTML = "<img src=\"team_logos/"+team_logo+"\" title=\""+tooltip+"\"><p style=\"margin-top: -3px; margin-bottom: 0px\">"+NFC_teams.standings[i].stats[team_record_index]+"</p>";
    }
 
    // Make AFC Playoff Teams and NFC Playoff Teams visible.
