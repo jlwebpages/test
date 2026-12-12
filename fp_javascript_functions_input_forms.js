@@ -1359,7 +1359,14 @@ function build_regular_season_form()
    d.writeln('');
    d.writeln('   try');
    d.writeln('   {');
-   d.writeln('      fetch_response = await fetch(nfl_odds_url_array[odds_source]);');
+   d.writeln('      if (is_older_iPad() == true)');
+   d.writeln('      {');
+   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source]);');
+   d.writeln('      }');
+   d.writeln('      else');
+   d.writeln('      {');
+   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
+   d.writeln('      }');
    d.writeln('');
    d.writeln('      if (fetch_response.ok == true) // Was the fetch successful?');
    d.writeln('      {');
@@ -3746,7 +3753,14 @@ function build_postseason_form()
    d.writeln('');
    d.writeln('   try');
    d.writeln('   {');
-   d.writeln('      fetch_response = await fetch(nfl_odds_url_array[odds_source]);');
+   d.writeln('      if (is_older_iPad() == true)');
+   d.writeln('      {');
+   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source]);');
+   d.writeln('      }');
+   d.writeln('      else');
+   d.writeln('      {');
+   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
+   d.writeln('      }');
    d.writeln('');
    d.writeln('      if (fetch_response.ok == true) // Was the fetch successful?');
    d.writeln('      {');
@@ -4766,6 +4780,17 @@ function check_for_top_variables()
    }
 
    return true;
+}
+
+
+function is_older_iPad()
+{
+   if ( (navigator.userAgent.toLowerCase().indexOf("mobile") != -1) && (navigator.platform.toLowerCase().indexOf("ipad") != -1) )
+   {
+      return true;
+   }
+
+   return false;
 }
 
 

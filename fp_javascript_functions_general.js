@@ -131,7 +131,14 @@ async function get_nfl_playoff_teams(year,mode)
 
    try
    {
-      fetch_response = await fetch(nfl_playoff_teams_url);
+      if (is_older_iPad() == true)
+      {
+         fetch_response = await fetch(nfl_playoff_teams_url);
+      }
+      else
+      {
+         fetch_response = await fetch(nfl_playoff_teams_url,{signal: AbortSignal.timeout(10000)});
+      }
 
       if (fetch_response.ok == true) // Was the fetch successful?
       {
