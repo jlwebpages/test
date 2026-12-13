@@ -1355,7 +1355,7 @@ function build_postseason_form()
    d.writeln('');
    d.writeln('            game_state = game_state + " " + game_clock_string;');
    d.writeln('');
-   d.writeln('            if (game.situation != undefined)');
+   d.writeln('            if (game.situation != null)');
    d.writeln('            {');
    d.writeln('               // Add the down, yards to go, and yard line to the game state.');
    d.writeln('');
@@ -3282,7 +3282,7 @@ function build_regular_season_form()
    d.writeln('   var game_state             = "";');
    d.writeln('   var game_status            = "game_not_started";');
    d.writeln('   var games_in_progress      = false;');
-   d.writeln('   var home_competitor        = "null";');
+   d.writeln('   var home_competitor        = null;');
    d.writeln('   var home_score             = "";');
    d.writeln('   var home_team              = "";');
    d.writeln('   var home_team_id           = "";');
@@ -3294,7 +3294,7 @@ function build_regular_season_form()
    d.writeln('   var prelim_victors_index   = 0;');
    d.writeln('   var temp_string            = "";');
    d.writeln('   var user_message           = "";');
-   d.writeln('   var visiting_competitor    = "null";');
+   d.writeln('   var visiting_competitor    = null;');
    d.writeln('   var visiting_score         = "";');
    d.writeln('   var visiting_team          = "";');
    d.writeln('   var visiting_team_id       = "";');
@@ -3453,7 +3453,7 @@ function build_regular_season_form()
    d.writeln('');
    d.writeln('            game_state = game_state + " " + game_clock_string;');
    d.writeln('');
-   d.writeln('            if (game.situation != undefined)');
+   d.writeln('            if (game.situation != null)');
    d.writeln('            {');
    d.writeln('               // Add the down, yards to go, and yard line to the game state.');
    d.writeln('');
