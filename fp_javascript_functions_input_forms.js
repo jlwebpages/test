@@ -826,7 +826,7 @@ function build_regular_season_form()
    d.writeln('         {');
    d.writeln('            // If the game odds are not even, change the text color for this game to indicate this game is an upset pick.');
    d.writeln('');
-   d.writeln('            if (get_point_spread_string(losing_team,true).search("PK") == -1) upset_color = upset_style;');
+   d.writeln('            if (get_point_spread_string(losing_team,true).search("PK") == -1) upset_color = upset_style;;');
    d.writeln('         }');
    d.writeln('');
    d.writeln('         weight = "";');
@@ -1355,18 +1355,11 @@ function build_regular_season_form()
    d.writeln('   nfl_odds_url_array[sportsline] = new URL(cors_proxy_url);');
    d.writeln('   nfl_odds_url_array[sportsline].searchParams.set("url",sportsline_url.toString());');
    d.writeln('');
-   d.writeln('   // Get the NFL Odds from the internet.');
+   d.writeln('   // Get the NFL Odds from the internet.');;
    d.writeln('');
    d.writeln('   try');
    d.writeln('   {');
-   d.writeln('      if (is_older_iPad() == true)');
-   d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source]);');
-   d.writeln('      }');
-   d.writeln('      else');
-   d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
-   d.writeln('      }');
+   d.writeln('      fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
    d.writeln('');
    d.writeln('      if (fetch_response.ok == true) // Was the fetch successful?');
    d.writeln('      {');
@@ -1582,9 +1575,6 @@ function build_regular_season_form()
    d.writeln('   var favored_team         = "";');
    d.writeln('   var game                 = null;');
    d.writeln('   var game_list            = null;');
-   d.writeln('   var game_odds            = null;');
-   d.writeln('   var home_competitor      = null;');
-   d.writeln('   var home_records         = null;');
    d.writeln('   var home_team            = "";');
    d.writeln('   var home_team_record     = "";');
    d.writeln('   var odds_found           = false;');
@@ -1592,8 +1582,6 @@ function build_regular_season_form()
    d.writeln('   var point_spread         = 0;');
    d.writeln('   var team_records_index   = -1;');
    d.writeln('   var total_points         = 0;');
-   d.writeln('   var visiting_competitor  = null;');
-   d.writeln('   var visiting_records     = null;');
    d.writeln('   var visiting_team        = "";');
    d.writeln('   var visiting_team_record = "";');
    d.writeln('');
@@ -1625,7 +1613,7 @@ function build_regular_season_form()
    d.writeln('');
    d.writeln('   // Get the NFL Odds game list.');
    d.writeln('');
-   d.writeln('   game_list = nfl_odds.events || [];');
+   d.writeln('   game_list = nfl_odds.events;');
    d.writeln('');
    d.writeln('   // Get NFL Odds information from each game in the game_list.');
    d.writeln('');
@@ -1633,12 +1621,13 @@ function build_regular_season_form()
    d.writeln('   {');
    d.writeln('      // Reset game variables.');
    d.writeln('');
-   d.writeln('      favored_team        = "";');
-   d.writeln('      home_competitor     = null;');
-   d.writeln('      home_records        = null;');
-   d.writeln('      point_spread        = 0;');
-   d.writeln('      visiting_competitor = null;');
-   d.writeln('      visiting_records    = null;');
+   d.writeln('      favored_team         = "";');
+   d.writeln('      home_team            = "";');
+   d.writeln('      home_team_record     = "";');
+   d.writeln('      point_spread         = 0;');
+   d.writeln('      total_points         = 0;');
+   d.writeln('      visiting_team        = "";');
+   d.writeln('      visiting_team_record = "";');
    d.writeln('');
    d.writeln('      // Set the game object.');
    d.writeln('');
@@ -1646,29 +1635,13 @@ function build_regular_season_form()
    d.writeln('');
    d.writeln('      // Get the home and visiting team names.');
    d.writeln('');
-   d.writeln('      if (game && game.competitors)');
-   d.writeln('      {');
-   d.writeln('         home_competitor     = game.competitors.find(function(entry){return entry.homeAway === "home";});');
-   d.writeln('         visiting_competitor = game.competitors.find(function(entry){return entry.homeAway === "away";});');
-   d.writeln('      }');
-   d.writeln('');
-   d.writeln('      home_team     = (home_competitor     && home_competitor.team     && home_competitor.team.name)     ? home_competitor.team.name     : "";');
-   d.writeln('      visiting_team = (visiting_competitor && visiting_competitor.team && visiting_competitor.team.name) ? visiting_competitor.team.name : "";');
+   d.writeln('      home_team     = game?.competitors?.find(entry=>entry.homeAway === "home")?.team?.name || "";');
+   d.writeln('      visiting_team = game?.competitors?.find(entry=>entry.homeAway === "away")?.team?.name || "";');
    d.writeln('');
    d.writeln('      // Get the home and visiting team records.');
    d.writeln('');
-   d.writeln('      if (home_competitor && home_competitor.records)');
-   d.writeln('      {');
-   d.writeln('         home_records = home_competitor.records.find(function(record){return record.type === "total";});');
-   d.writeln('      }');
-   d.writeln('');
-   d.writeln('      if (visiting_competitor && visiting_competitor.records)');
-   d.writeln('      {');
-   d.writeln('         visiting_records = visiting_competitor.records.find(function(record){return record.type === "total";});');
-   d.writeln('      }');
-   d.writeln('');
-   d.writeln('      home_team_record     = (home_records     && home_records.summary)     ? home_records.summary     : "";');
-   d.writeln('      visiting_team_record = (visiting_records && visiting_records.summary) ? visiting_records.summary : "";');
+   d.writeln('      home_team_record     = game?.competitors?.find(entry=>entry.team.name ===     home_team).records?.find(record=>record.type === "total")?.summary || "";');
+   d.writeln('      visiting_team_record = game?.competitors?.find(entry=>entry.team.name === visiting_team).records?.find(record=>record.type === "total")?.summary || "";');
    d.writeln('');
    d.writeln('      // Loop through each game in the selected week.');
    d.writeln('');
@@ -1690,43 +1663,36 @@ function build_regular_season_form()
    d.writeln('            team_records_array[team_records_index][tra_record_index] = "(" + visiting_team_record + ")";');
    d.writeln('            if (team_records_array[team_records_index][tra_record_index] == "()") team_records_array[team_records_index][tra_team_index] = "";');
    d.writeln('');
-   d.writeln('            // Set the game odds object.');
+   d.writeln('            // Get the favored team.')
    d.writeln('');
-   d.writeln('            game_odds = (game && game.odds && game.odds.length > 0) ? game.odds[0] : null;');
-   d.writeln('');
-   d.writeln('            // Get the favored team.');
-   d.writeln('');
-   d.writeln('            if (game_odds && game_odds.homeTeamOdds && game_odds.homeTeamOdds.favorite == true)');
+   d.writeln('            if (game?.odds[0]?.homeTeamOdds?.favorite == true)');
    d.writeln('            {');
    d.writeln('               favored_team = home_team;');
    d.writeln('            }');
-   d.writeln('            else if (game_odds && game_odds.awayTeamOdds && game_odds.awayTeamOdds.favorite == true)');
+   d.writeln('            else if (game?.odds[0]?.awayTeamOdds?.favorite == true)');
    d.writeln('            {');
    d.writeln('               favored_team = visiting_team;');
    d.writeln('            }');
    d.writeln('');
-   d.writeln('            // Get the point spread.');
+   d.writeln('            // Get the point spread.')
    d.writeln('');
-   d.writeln('            if ( (game_odds != null) && (game_odds.spread != null) && (game_odds.spread !== "") && (isNaN(Number(game_odds.spread)) == false) )');
-   d.writeln('            {');
-   d.writeln('               point_spread = Number(game_odds.spread);');
+   d.writeln('            point_spread = Number(game?.odds[0]?.spread) || 0;');
+   d.writeln(''); 
+   d.writeln('            // Force point_spread to be negative.');
    d.writeln('');
-   d.writeln('               // Force point_spread to be negative.');
+   d.writeln('            if (point_spread != 0) point_spread = point_spread > 0 ? -point_spread : point_spread;');
    d.writeln('');
-   d.writeln('               if (point_spread != 0) point_spread = point_spread > 0 ? -point_spread : point_spread;');
+   d.writeln('            // If point_spread is a whole number, change its format from floating point to whole number.');
    d.writeln('');
-   d.writeln('               // If point_spread is a whole number, change its format from floating point to whole number.');
+   d.writeln('            if (point_spread % 1 == 0) point_spread = Math.floor(point_spread);');
    d.writeln('');
-   d.writeln('               if (point_spread % 1 == 0) point_spread = Math.floor(point_spread);');
+   d.writeln('            // If point_spread is zero, set favored_team to home_team.');
    d.writeln('');
-   d.writeln('               // If point_spread is zero, set favored_team to home_team.');
-   d.writeln('');
-   d.writeln('               if (point_spread == 0) favored_team = home_team;');
-   d.writeln('            }');
+   d.writeln('            if (point_spread == 0) favored_team = home_team;');
    d.writeln('');
    d.writeln('            // Get the total points.');
    d.writeln('');
-   d.writeln('            total_points = (game_odds && game_odds.overUnder) ? (Number(game_odds.overUnder) || 0) : 0;');
+   d.writeln('            total_points = Number(game?.odds[0]?.overUnder) || 0;');
    d.writeln('');
    d.writeln('            // If total_points is a whole number, change its format from floating point to whole number.');
    d.writeln('');
@@ -1757,8 +1723,6 @@ function build_regular_season_form()
    d.writeln('      if (nfl_odds_array[j][noa_team_index] == "")');
    d.writeln('      {');
    d.writeln('         odds_incomplete = true;');
-   d.writeln('');
-   d.writeln('         break;');
    d.writeln('      }');
    d.writeln('   }');
    d.writeln('');
@@ -3778,18 +3742,11 @@ function build_postseason_form()
    d.writeln('   nfl_odds_url_array[sportsline] = new URL(cors_proxy_url);');
    d.writeln('   nfl_odds_url_array[sportsline].searchParams.set("url",sportsline_url.toString());');
    d.writeln('');
-   d.writeln('   // Get the NFL Odds from the internet.');
+   d.writeln('   // Get the NFL Odds from the internet.');;
    d.writeln('');
    d.writeln('   try');
    d.writeln('   {');
-   d.writeln('      if (is_older_iPad() == true)');
-   d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source]);');
-   d.writeln('      }');
-   d.writeln('      else');
-   d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
-   d.writeln('      }');
+   d.writeln('      fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: AbortSignal.timeout(10000)});');
    d.writeln('');
    d.writeln('      if (fetch_response.ok == true) // Was the fetch successful?');
    d.writeln('      {');
@@ -3971,9 +3928,6 @@ function build_postseason_form()
    d.writeln('   var favored_team         = "";');
    d.writeln('   var game                 = null;');
    d.writeln('   var game_list            = null;');
-   d.writeln('   var game_odds            = null;');
-   d.writeln('   var home_competitor      = null;');
-   d.writeln('   var home_records         = null;');
    d.writeln('   var home_team            = "";');
    d.writeln('   var home_team_record     = "";');
    d.writeln('   var odds_found           = false;');
@@ -3981,8 +3935,6 @@ function build_postseason_form()
    d.writeln('   var point_spread         = 0;');
    d.writeln('   var team_records_index   = -1;');
    d.writeln('   var total_points         = 0;');
-   d.writeln('   var visiting_competitor  = null;');
-   d.writeln('   var visiting_records     = null;');
    d.writeln('   var visiting_team        = "";');
    d.writeln('   var visiting_team_record = "";');
    d.writeln('');
@@ -4014,7 +3966,7 @@ function build_postseason_form()
    d.writeln('');
    d.writeln('   // Get the NFL Odds game list.');
    d.writeln('');
-   d.writeln('   game_list = nfl_odds.events || [];');
+   d.writeln('   game_list = nfl_odds.events;');
    d.writeln('');
    d.writeln('   // Get NFL Odds information from each game in the game_list.');
    d.writeln('');
@@ -4022,12 +3974,13 @@ function build_postseason_form()
    d.writeln('   {');
    d.writeln('      // Reset game variables.');
    d.writeln('');
-   d.writeln('      favored_team        = "";');
-   d.writeln('      home_competitor     = null;');
-   d.writeln('      home_records        = null;');
-   d.writeln('      point_spread        = 0;');
-   d.writeln('      visiting_competitor = null;');
-   d.writeln('      visiting_records    = null;');
+   d.writeln('      favored_team         = "";');
+   d.writeln('      home_team            = "";');
+   d.writeln('      home_team_record     = "";');
+   d.writeln('      point_spread         = 0;');
+   d.writeln('      total_points         = 0;');
+   d.writeln('      visiting_team        = "";');
+   d.writeln('      visiting_team_record = "";');
    d.writeln('');
    d.writeln('      // Set the game object.');
    d.writeln('');
@@ -4035,29 +3988,13 @@ function build_postseason_form()
    d.writeln('');
    d.writeln('      // Get the home and visiting team names.');
    d.writeln('');
-   d.writeln('      if (game && game.competitors)');
-   d.writeln('      {');
-   d.writeln('         home_competitor     = game.competitors.find(function(entry){return entry.homeAway === "home";});');
-   d.writeln('         visiting_competitor = game.competitors.find(function(entry){return entry.homeAway === "away";});');
-   d.writeln('      }');
-   d.writeln('');
-   d.writeln('      home_team     = (home_competitor     && home_competitor.team     && home_competitor.team.name)     ? home_competitor.team.name     : "";');
-   d.writeln('      visiting_team = (visiting_competitor && visiting_competitor.team && visiting_competitor.team.name) ? visiting_competitor.team.name : "";');
+   d.writeln('      home_team     = game?.competitors?.find(entry=>entry.homeAway === "home")?.team?.name || "";');
+   d.writeln('      visiting_team = game?.competitors?.find(entry=>entry.homeAway === "away")?.team?.name || "";');
    d.writeln('');
    d.writeln('      // Get the home and visiting team records.');
    d.writeln('');
-   d.writeln('      if (home_competitor && home_competitor.records)');
-   d.writeln('      {');
-   d.writeln('         home_records = home_competitor.records.find(function(record){return record.type === "total";});');
-   d.writeln('      }');
-   d.writeln('');
-   d.writeln('      if (visiting_competitor && visiting_competitor.records)');
-   d.writeln('      {');
-   d.writeln('         visiting_records = visiting_competitor.records.find(function(record){return record.type === "total";});');
-   d.writeln('      }');
-   d.writeln('');
-   d.writeln('      home_team_record     = (home_records     && home_records.summary)     ? home_records.summary     : "";');
-   d.writeln('      visiting_team_record = (visiting_records && visiting_records.summary) ? visiting_records.summary : "";');
+   d.writeln('      home_team_record     = game?.competitors?.find(entry=>entry.team.name ===     home_team).records?.find(record=>record.type === "total")?.summary || "";');
+   d.writeln('      visiting_team_record = game?.competitors?.find(entry=>entry.team.name === visiting_team).records?.find(record=>record.type === "total")?.summary || "";');
    d.writeln('');
    d.writeln('      // Loop through each game in the selected week.');
    d.writeln('');
@@ -4079,43 +4016,36 @@ function build_postseason_form()
    d.writeln('            team_records_array[team_records_index][tra_record_index] = "(" + visiting_team_record + ")";');
    d.writeln('            if (team_records_array[team_records_index][tra_record_index] == "()") team_records_array[team_records_index][tra_team_index] = "";');
    d.writeln('');
-   d.writeln('            // Set the game odds object.');
+   d.writeln('            // Get the favored team.')
    d.writeln('');
-   d.writeln('            game_odds = (game && game.odds && game.odds.length > 0) ? game.odds[0] : null;');
-   d.writeln('');
-   d.writeln('            // Get the favored team.');
-   d.writeln('');
-   d.writeln('            if (game_odds && game_odds.homeTeamOdds && game_odds.homeTeamOdds.favorite == true)');
+   d.writeln('            if (game?.odds[0]?.homeTeamOdds?.favorite == true)');
    d.writeln('            {');
    d.writeln('               favored_team = home_team;');
    d.writeln('            }');
-   d.writeln('            else if (game_odds && game_odds.awayTeamOdds && game_odds.awayTeamOdds.favorite == true)');
+   d.writeln('            else if (game?.odds[0]?.awayTeamOdds?.favorite == true)');
    d.writeln('            {');
    d.writeln('               favored_team = visiting_team;');
    d.writeln('            }');
    d.writeln('');
-   d.writeln('            // Get the point spread.');
+   d.writeln('            // Get the point spread.')
    d.writeln('');
-   d.writeln('            if ( (game_odds != null) && (game_odds.spread != null) && (game_odds.spread !== "") && (isNaN(Number(game_odds.spread)) == false) )');
-   d.writeln('            {');
-   d.writeln('               point_spread = Number(game_odds.spread);');
+   d.writeln('            point_spread = Number(game?.odds[0]?.spread) || 0;');
+   d.writeln(''); 
+   d.writeln('            // Force point_spread to be negative.');
    d.writeln('');
-   d.writeln('               // Force point_spread to be negative.');
+   d.writeln('            if (point_spread != 0) point_spread = point_spread > 0 ? -point_spread : point_spread;');
    d.writeln('');
-   d.writeln('               if (point_spread != 0) point_spread = point_spread > 0 ? -point_spread : point_spread;');
+   d.writeln('            // If point_spread is a whole number, change its format from floating point to whole number.');
    d.writeln('');
-   d.writeln('               // If point_spread is a whole number, change its format from floating point to whole number.');
+   d.writeln('            if (point_spread % 1 == 0) point_spread = Math.floor(point_spread);');
    d.writeln('');
-   d.writeln('               if (point_spread % 1 == 0) point_spread = Math.floor(point_spread);');
+   d.writeln('            // If point_spread is zero, set favored_team to home_team.');
    d.writeln('');
-   d.writeln('               // If point_spread is zero, set favored_team to home_team.');
-   d.writeln('');
-   d.writeln('               if (point_spread == 0) favored_team = home_team;');
-   d.writeln('            }');
+   d.writeln('            if (point_spread == 0) favored_team = home_team;');
    d.writeln('');
    d.writeln('            // Get the total points.');
    d.writeln('');
-   d.writeln('            total_points = (game_odds && game_odds.overUnder) ? (Number(game_odds.overUnder) || 0) : 0;');
+   d.writeln('            total_points = Number(game?.odds[0]?.overUnder) || 0;');
    d.writeln('');
    d.writeln('            // If total_points is a whole number, change its format from floating point to whole number.');
    d.writeln('');
@@ -4146,8 +4076,6 @@ function build_postseason_form()
    d.writeln('      if (nfl_odds_array[j][noa_team_index] == "")');
    d.writeln('      {');
    d.writeln('         odds_incomplete = true;');
-   d.writeln('');
-   d.writeln('         break;');
    d.writeln('      }');
    d.writeln('   }');
    d.writeln('');
@@ -4838,17 +4766,6 @@ function check_for_top_variables()
    }
 
    return true;
-}
-
-
-function is_older_iPad()
-{
-   if ( (navigator.userAgent.toLowerCase().indexOf("mobile") != -1) && (navigator.platform.toLowerCase().indexOf("ipad") != -1) )
-   {
-      return true;
-   }
-
-   return false;
 }
 
 
