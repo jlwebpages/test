@@ -89,7 +89,7 @@ function display_last_modified (last_modified_document, display_document)
 
 async function get_nfl_playoff_teams(year,mode)
 {
-   var cors_proxy_url        = new URL("https://cors-proxy.jlwebpages.workers.dev/"); // cors-proxy is on cloudflare.com
+   var cors_proxy_url        = new URL("https://test.jlwebpages.workers.dev/"); // cors-proxy is on cloudflare.com
    var fetch_error           = "";
    var fetch_response        = null;
    var nfl_playoff_teams     = "";
