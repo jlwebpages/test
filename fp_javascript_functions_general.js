@@ -94,7 +94,7 @@ async function get_nfl_playoff_teams(year,mode)
    var fetch_response        = null;
    var nfl_playoff_teams     = "";
    var nfl_playoff_teams_url = new URL("https://www.espn.com/nfl/standings/_/view/playoff");
-   var suppress_alerts       = true;
+   var suppress_alerts       = false;
 
 
    // Don't get this year's playoff teams if Week 1 games have not been completed yet because the fetch call might return last year's playoff teams.
@@ -268,7 +268,7 @@ function process_nfl_playoff_teams(nfl_playoff_teams,year)
    var number_of_playoff_teams      = 0;
    var number_of_rs_weeks_completed = 0;
    var possible_team_record_indexes = [17,18,36,37,38,44,45,46,47,48,49,50];
-   var suppress_alerts              = true;
+   var suppress_alerts              = false;
    var team_logo                    = "";
    var team_losses                  = 0;
    var team_record                  = "";
