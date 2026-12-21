@@ -3763,7 +3763,7 @@ function build_postseason_form()
    d.writeln('');
    d.writeln('   // Set up nfl_odds_url_array.');
    d.writeln('');
-   d.writeln('   nfl_odds_url_array[espn_scoreboard] = new URL("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard");');
+   d.writeln('   nfl_odds_url_array[espn_scoreboard] = new URL("https://site.api.xespn.com/apis/site/v2/sports/football/nfl/scoreboard");');
    d.writeln('   nfl_odds_url_array[espn_scoreboard].searchParams.set("dates",year);');
    d.writeln('   nfl_odds_url_array[espn_scoreboard].searchParams.set("seasontype",2);');
    d.writeln('   nfl_odds_url_array[espn_scoreboard].searchParams.set("week",16);');
