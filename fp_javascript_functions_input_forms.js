@@ -1322,18 +1322,18 @@ function build_regular_season_form()
    d.writeln('');
    d.writeln('async function get_nfl_odds(document,odds_source,suppress_alerts)');
    d.writeln('{');
-   d.writeln('   var cors_proxy_url     = "https://test.jlwebpages.workers.dev/";'); // cors-proxy is on cloudflare.com
-   d.writeln('   var espn_scoreboard    = 0;');
-   d.writeln('   var fetch_error        = "";');
-   d.writeln('   var fetch_response     = null;');
-   d.writeln('   var nfl_odds           = null;');
-   d.writeln('   var nfl_odds_url_array = new Array(2);');
-   d.writeln('   var sportsline         = 1;');
-   d.writeln('   var sportsline_query   = "query GetOdds($league: String!, $limit: Int, $offset: Int, $event: String) { odds(league: $league, limit: $limit, offset: $offset, event: $event) { oddsCompetitions { abbr sportsBookOdds matchupBreakdowns { awayStats homeStats } } } }";');
-   d.writeln('   var sportsline_url     = new URL("https://www.sportsline.com/ui-gateway/v1/graphql");');
-   d.writeln('   var timeout_signal     = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(10000) : undefined;');
-   d.writeln('   var week               = '+week+';');
-   d.writeln('   var year               = '+window.top.fp_year+';');
+   d.writeln('   var cors_proxy_url       = "https://test.jlwebpages.workers.dev/";'); // cors-proxy is on cloudflare.com
+   d.writeln('   var espn_scoreboard      = 0;');
+   d.writeln('   var fetch_error          = "";');
+   d.writeln('   var fetch_response       = null;');
+   d.writeln('   var fetch_timeout_signal = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(10000) : undefined;');
+   d.writeln('   var nfl_odds             = null;');
+   d.writeln('   var nfl_odds_url_array   = new Array(2);');
+   d.writeln('   var sportsline           = 1;');
+   d.writeln('   var sportsline_query     = "query GetOdds($league: String!, $limit: Int, $offset: Int, $event: String) { odds(league: $league, limit: $limit, offset: $offset, event: $event) { oddsCompetitions { abbr sportsBookOdds matchupBreakdowns { awayStats homeStats } } } }";');
+   d.writeln('   var sportsline_url       = new URL("https://www.sportsline.com/ui-gateway/v1/graphql");');
+   d.writeln('   var week                 = '+week+';');
+   d.writeln('   var year                 = '+window.top.fp_year+';');
    d.writeln('');
    d.writeln('');
    d.writeln('   // Always display alerts if name contains "JL".');
@@ -1363,11 +1363,11 @@ function build_regular_season_form()
    d.writeln('   {');
    d.writeln('      if (odds_source == espn_scoreboard)');
    d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: timeout_signal});');
+   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source],{signal: fetch_timeout_signal});');
    d.writeln('      }');
    d.writeln('      else');
    d.writeln('      {');
-   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source], {method: "POST", mode: "cors", credentials: "omit", signal: timeout_signal, headers: {"accept": "*/*", "content-type": "application/json", "helios-client-name": "SportsLineWeb", "helios-client-version": "1.114.0"}, body: JSON.stringify({operationName: "GetOdds", variables: {league: "nfl", limit: 100, offset: 0, event: ""}, query: sportsline_query})});');
+   d.writeln('         fetch_response = await fetch(nfl_odds_url_array[odds_source], {method: "POST", mode: "cors", credentials: "omit", signal: fetch_timeout_signal, headers: {"accept": "*/*", "content-type": "application/json", "helios-client-name": "SportsLineWeb", "helios-client-version": "1.114.0"}, body: JSON.stringify({operationName: "GetOdds", variables: {league: "nfl", limit: 100, offset: 0, event: ""}, query: sportsline_query})});');
    d.writeln('      }');
    d.writeln('');
    d.writeln('      if (fetch_response.ok == true) // Was the fetch successful?');
