@@ -90,9 +90,9 @@ function get_url_parameters()
       return false;
    }
 
-   // image_number is the portion of image_file_name that is found between the last "_" and ".".
+   // image_number is the portion of image_file_name that is found between the last "_" and either "_alternate" or ".".
 
-   image_number = image_file_name.match(/_([^_.]+)\.[^_]*$/)[1];
+   image_number = image_file_name.match(/_([^_.]+)(?=(?:\.|_alternate))/)[1];
 
    if (validate_image_number(gallery_name,image_number) == false)
    {

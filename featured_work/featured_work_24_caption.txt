@@ -1,3 +1,12 @@
+<div style="margin: 0px 0px 10px 0px">
+   <a class="art_image_link" href="display_image.html?image_file_name=featured_work/featured_work_24.jpg" target="_self">
+      <img src="featured_work/featured_work_24.jpg" class="border_radius" style="display: block; width: 50px; height: 50px; object-fit: cover; object-position: center; margin-right: 5px">
+   </a>
+   <a class="art_image_link" href="display_image.html?image_file_name=featured_work/featured_work_24_alternate.jpg" target="_self">
+      <img src="featured_work/featured_work_24_alternate.jpg" class="border_radius" style="display: block; width: 50px; height: 50px; object-fit: cover; object-position: center; margin-right: 5px">
+   </a>
+</div>
+
 <!-- Title -->
 
 <span class="art_title">
