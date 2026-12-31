@@ -79,6 +79,20 @@ function check_if_image_exists(gallery_name,image_number,direction)
    return false;
 }
 
+function check_if_image_file_exists(image_file_name)
+{
+   return new Promise(resolve =>
+   {
+      var image_file = new Image();
+
+
+      image_file.onload  = () => resolve(true);
+      image_file.onerror = () => resolve(false);
+
+      image_file.src = image_file_name;
+   });
+}
+
 function close_menu()
 {
    document.getElementById("menu_list").style.width   = "0px";
@@ -497,10 +511,15 @@ function load_data_from_file(gallery_name,file_name,element_id,title_extension,s
 
       dataType: "html",
 
-      success: function(data)
+      success: async function(data)
       {
          if (element_id == "caption_div")
          {
+            var image_number                 = file_name.replace(/\D/g, "");
+            var image_file_name              = gallery_name + "/" + gallery_name + "_" + image_number + ".jpg";
+            var room_setting_image_file_name = gallery_name + "/" + gallery_name + "_" + image_number + "_room_setting.jpg";
+
+
             // Extract image title from image caption data.
 
             start_after = '<span class="art_title">';
@@ -515,6 +534,20 @@ function load_data_from_file(gallery_name,file_name,element_id,title_extension,s
             // Add title extension to image title in image caption data.
 
             data = data.replace("</span>",title_extension+"</span>")
+
+            // Add image thumbnails if room setting image exists.
+
+            if (await check_if_image_file_exists(room_setting_image_file_name) == true)
+            {
+               data += '<div style="margin: 20px 0px 0px 0px">';
+               data += '   <a class="art_image_link" href="display_image.html?image_file_name='+image_file_name+'" target="_self">';
+               data += '      <img src="'+image_file_name+'" class="border_radius" style="display: block; width: 50px; height: 50px; object-fit: cover; object-position: center; margin-right: 5px">';
+               data += '   </a>';
+               data += '   <a class="art_image_link" href="display_image.html?image_file_name='+room_setting_image_file_name+'" target="_self">';
+               data += '      <img src="'+room_setting_image_file_name+'" class="border_radius" style="display: block; width: 50px; height: 50px; object-fit: cover; object-position: center; margin-right: 5px">';
+               data += '   </a>';
+               data += '</div>';
+            }
 
             if (gallery_name != "sold")
             {
@@ -1015,8 +1048,8 @@ function write_header()
    {
       d.writeln('   <a href="art_gallery.html?gallery_index='+i+'" tabindex="-1">'+gallery_list[i]["title"]+'</a>');
    }
-   d.writeln('   <a href="about.html"                                                    tabindex="-1">About  </a>');
-   d.writeln('   <a href="about.html?mode=exhibitions"                                   tabindex="-1">Exhibitions</a>');
+   d.writeln('   <a href="about.html"                                                  tabindex="-1">About  </a>');
+   d.writeln('   <a href="about.html?mode=exhibitions"                                 tabindex="-1">Exhibitions</a>');
    d.writeln('   <a href="contact.html?image_file_name=about/contact.jpg&image_title=" tabindex="-1">Contact</a>');
    d.writeln('   <div style="border-top: 1px solid var(--text_color); margin: 10px 0px 0px 10px; white-space: nowrap" tabindex="-1">');
    d.writeln('      <a href="mailto:dkclaguna@gmail.com?subject=Darlene Laguna Art" title="Email"     style="display: inline-block" tabindex="-1"><img src="email_icon.png"     height="15px" style="margin: 15px 0px 0px -10px"></a>');
