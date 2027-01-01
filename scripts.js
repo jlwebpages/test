@@ -277,7 +277,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
 
             art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px; place-content: center\"";
             image_style         = "style=\"display: block; width: "+adjusted_image_width+"px\"";
-            caption_div_style   = "style=\"max-width: "+maximum_caption_width+"px; padding-top: 5px\"";
+            caption_div_style   = "style=\"max-width: "+maximum_caption_width+"px; min-width: 400px; padding-top: 5px\"";
          }
          else   
          {
