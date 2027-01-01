@@ -197,9 +197,9 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
 
       if (is_older_iPad() == true)
       {
-         alert(window.innerHeight+"   "+document.documentElement.clientHeightwindow_inner_height);
+         //alert(window.innerHeight+"   "+document.documentElement.clientHeight);
 
-         window_inner_height = document.documentElement.clientHeight;
+         //window_inner_height = document.documentElement.clientHeight;
       }
 
       for (i = 0; i < gallery_list.length; i++)
@@ -274,6 +274,8 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
          art_container_class = "image_container_two_column";
 
          adjusted_image_width = image_width / (image_height/window_inner_height);
+
+         alert("AIW: "+adjusted_image_width+"  WIW: "+window_inner_width)
 
          if ( (adjusted_image_width + minimum_caption_width + art_container_margin*2) > (window_inner_width) )
          {
