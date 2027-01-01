@@ -565,7 +565,7 @@ a.header_link:hover
    text-align: left;
    height: auto;
    margin: 0px;
-   padding: 0px 25px 10px 10px;
+   padding: 0px 25px 10px 25px;
    overflow-y: auto;
 }
 
@@ -573,7 +573,7 @@ a.header_link:hover
 {
    font-weight: bold;
    font-size: 18px;
-   padding-top: 5px;
+   padding-top: 10px;
    display: block;
 }
 
