@@ -195,6 +195,12 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
       var window_inner_height            = window.innerHeight;
       var window_inner_width             = window.innerWidth;
 
+      if (is_older_iPad() == true)
+      {
+         alert(window.innerHeight+"   "+document.documentElement.clientHeightwindow_inner_height);
+
+         window_inner_height = document.documentElement.clientHeight;
+      }
 
       for (i = 0; i < gallery_list.length; i++)
       {
