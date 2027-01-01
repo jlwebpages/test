@@ -22,7 +22,6 @@
    .title                            {font-size:             32px                      !important}
    .title                            {letter-spacing:        2px                       !important}
    .title                            {padding-bottom:        15px                      !important}
-   .art_caption                      {padding-left:          10px                      !important}
    .art_gallery                      {grid-template-columns: 1fr                       !important}
    .art_gallery                      {width:                 calc(100% - 60px)         !important}
    .art_image_link_container         {margin-top:            15px                      !important}
@@ -76,7 +75,6 @@
    .title                     {font-size:             38px                !important}
    .title                     {letter-spacing:        2px                 !important}
    .title                     {padding-bottom:        15px                !important}
-   .art_caption               {padding-left:          10px                !important}
    .art_gallery               {grid-template-columns: 1fr 1fr             !important}
    .art_gallery               {gap:                   35px                !important}
    .art_gallery               {width:                 calc(100% - 70px)   !important}
@@ -122,7 +120,6 @@
    .title                    {font-size:             46px                !important}
    .title                    {letter-spacing:        2px                 !important}
    .title                    {padding-bottom:        25px                !important}
-   .art_caption              {padding-left:          10px                !important}
    .art_gallery              {grid-template-columns: 1fr 1fr             !important}
    .art_gallery              {gap:                   45px                !important}
    .art_gallery              {padding-top:           5px                 !important}
@@ -568,7 +565,7 @@ a.header_link:hover
    text-align: left;
    height: auto;
    margin: 0px;
-   padding: 0px 25px 10px 30px;
+   padding: 0px 25px 10px 10px;
    overflow-y: auto;
 }
 
@@ -576,7 +573,7 @@ a.header_link:hover
 {
    font-weight: bold;
    font-size: 18px;
-   padding-top: 10px;
+   padding-top: 5px;
    display: block;
 }
 

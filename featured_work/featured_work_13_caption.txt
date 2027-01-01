@@ -35,6 +35,6 @@ On some days, during ordinary hikes over familiar trails, the CA sun plays trick
 
 <span class="art_price">
 
-$425
+<span style="text-decoration: line-through">$425</span> Special holiday pricing $300 through December 2026
 
 </span>
