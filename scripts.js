@@ -188,7 +188,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
       var image_height_percent_threshold = .75;
       var image_width                    = 0;
       var image_style                    = "";
-      var maximum_caption_width          = 500;
+      var maximum_caption_width          = 2500;
       var minimum_caption_width          = 400;
       var maximum_portrait_image_width   = 655;
       var nav_button_vertical_position   = 5;
@@ -315,7 +315,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
          }
          else
          {
-            caption_div_style += "; padding-top: 30px; box-sizing: border-box; width: 100%\"";
+            caption_div_style += "; padding-top: 30px; box-sizing: border-box\"";
          }
       }
 
