@@ -290,6 +290,13 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
                image_style = "style=\"display: block; width: auto; height: 100vh\"";
             }
 
+            if ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) > (window_inner_width) )
+            {
+               // Reduce maximum caption width.
+
+               maximum_caption_width = adjusted_image_width - ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) - (window_inner_width) );
+            }
+
             art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px\"";
             caption_div_style   = "style=\"width: "+maximum_caption_width+"px; padding-top: 5px\"";
          }
