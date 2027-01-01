@@ -745,7 +745,7 @@ a.header_link:hover
    grid-template-columns: auto auto;
    justify-content: center;
    gap: 0px;
-   width: 100%;
+   width: 100vw;
    height: 100vh;
    margin: 0px auto;
    overflow-y: hidden;
