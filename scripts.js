@@ -79,18 +79,21 @@ function check_if_image_exists(gallery_name,image_number,direction)
    return false;
 }
 
-function check_if_image_file_exists(image_file_name)
+async function check_if_image_file_exists(image_file_name)
 {
-   return new Promise(resolve =>
+   try
    {
-      var image_file = new Image();
+      var fetch_response = null;
 
 
-      image_file.onload  = () => resolve(true);
-      image_file.onerror = () => resolve(false);
+      fetch_response = await fetch(image_file_name,{method: "HEAD"});
 
-      image_file.src = image_file_name;
-   });
+      return fetch_response.ok;
+   } 
+   catch (error)
+   {
+      return false;
+   }
 }
 
 function close_menu()
