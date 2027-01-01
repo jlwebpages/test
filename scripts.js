@@ -86,7 +86,7 @@ async function check_if_image_file_exists(image_file_name)
       var fetch_response = null;
 
 
-      fetch_response = await fetch(image_file_name,{method: "HEAD"});
+      fetch_response = await fetch(image_file_name,{method: "HEAD",cache: "no-store"});
 
       return fetch_response.ok;
    } 
@@ -189,7 +189,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
       var image_width                    = 0;
       var image_style                    = "";
       var maximum_caption_width          = 500;
-      var minimum_caption_width          = 500;
+      var minimum_caption_width          = 400;
       var maximum_portrait_image_width   = 655;
       var nav_button_vertical_position   = 5;
       var window_inner_height            = window.innerHeight;
@@ -277,7 +277,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
 
             art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px; place-content: center\"";
             image_style         = "style=\"display: block; width: "+adjusted_image_width+"px\"";
-            caption_div_style   = "style=\"width: "+maximum_caption_width+"px; padding-top: 5px\"";
+            caption_div_style   = "style=\"width: "+minimum_caption_width+"px; padding-top: 5px\"";
          }
          else   
          {
@@ -291,7 +291,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
             }
 
             art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px\"";
-            caption_div_style   = "style=\"width: "+maximum_caption_width+"px; padding-top: 5px\"";
+            caption_div_style   = "style=\"max-width: "+maximum_caption_width+"px; padding-top: 5px\"";
          }
 
          nav_button_vertical_position = window_inner_height / 2;
