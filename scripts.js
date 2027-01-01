@@ -79,21 +79,18 @@ function check_if_image_exists(gallery_name,image_number,direction)
    return false;
 }
 
-async function check_if_image_file_exists(image_file_name)
+function check_if_image_file_exists(image_file_name)
 {
-   try
+   return new Promise(resolve =>
    {
-      var fetch_response = null;
+      var image_file = new Image();
 
 
-      fetch_response = await fetch(image_file_name,{method: "HEAD",cache: "no-store"});
+      image_file.onload  = () => resolve(true);
+      image_file.onerror = () => resolve(false);
 
-      return fetch_response.ok;
-   } 
-   catch (error)
-   {
-      return false;
-   }
+      image_file.src = image_file_name;
+   });
 }
 
 function close_menu()
@@ -277,7 +274,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
 
             art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px; place-content: center\"";
             image_style         = "style=\"display: block; width: "+adjusted_image_width+"px\"";
-            caption_div_style   = "style=\"width: "+minimum_caption_width+"px; padding-top: 5px\"";
+            caption_div_style   = "style=\"max-width: "+maximum_caption_width+"px; padding-top: 5px\"";
          }
          else   
          {
@@ -290,15 +287,8 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
                image_style = "style=\"display: block; width: auto; height: 100vh\"";
             }
 
-            if ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) > (window_inner_width) )
-            {
-               // Reduce maximum caption width.
-
-               maximum_caption_width = maximum_caption_width - ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) - (window_inner_width) );
-            }
-
             art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px\"";
-            caption_div_style   = "style=\"width: "+maximum_caption_width+"px; padding-top: 5px\"";
+            caption_div_style   = "style=\"max-width: "+maximum_caption_width+"px; padding-top: 5px\"";
          }
 
          nav_button_vertical_position = window_inner_height / 2;
@@ -546,19 +536,19 @@ function load_data_from_file(gallery_name,file_name,element_id,title_extension,s
             data = data.replace("</span>",title_extension+"</span>")
 
             // Add image thumbnails if room setting image exists.
-
+/*
             if (await check_if_image_file_exists(room_setting_image_file_name) == true)
             {
                data += '<div style="margin: 20px 0px 0px 0px">';
                data += '   <a class="art_image_link" href="display_image.html?image_file_name='+image_file_name+'" target="_self">';
-               data += '      <img src="'+image_file_name+'" class="border_radius" style="display: block; width: 75px; height: 75px; object-fit: cover; object-position: center; margin-right: 5px">';
+               data += '      <img src="'+image_file_name+'" class="border_radius" style="display: block; width: 50px; height: 50px; object-fit: cover; object-position: center; margin-right: 5px">';
                data += '   </a>';
                data += '   <a class="art_image_link" href="display_image.html?image_file_name='+room_setting_image_file_name+'" target="_self">';
-               data += '      <img src="'+room_setting_image_file_name+'" class="border_radius" style="display: block; width: 75px; height: 75px; object-fit: cover; object-position: center; margin-right: 5px">';
+               data += '      <img src="'+room_setting_image_file_name+'" class="border_radius" style="display: block; width: 50px; height: 50px; object-fit: cover; object-position: center; margin-right: 5px">';
                data += '   </a>';
                data += '</div>';
             }
-
+*/
             if (gallery_name != "sold")
             {
                var image_file_name = file_name.replace("_caption.txt",".jpg");
