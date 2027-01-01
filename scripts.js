@@ -551,10 +551,10 @@ function load_data_from_file(gallery_name,file_name,element_id,title_extension,s
             {
                data += '<div style="margin: 20px 0px 0px 0px">';
                data += '   <a class="art_image_link" href="display_image.html?image_file_name='+image_file_name+'" target="_self">';
-               data += '      <img src="'+image_file_name+'" class="border_radius" style="display: block; width: 75px; height: 75px; object-fit: cover; object-position: center; margin-right: 5px">';
+               data += '      <img src="'+image_file_name+'" class="border_radius" style="display: block; width: 75px; height: 75px; object-fit: cover; object-position: center; margin-right: 15px">';
                data += '   </a>';
                data += '   <a class="art_image_link" href="display_image.html?image_file_name='+room_setting_image_file_name+'" target="_self">';
-               data += '      <img src="'+room_setting_image_file_name+'" class="border_radius" style="display: block; width: 75px; height: 75px; object-fit: cover; object-position: center; margin-right: 5px">';
+               data += '      <img src="'+room_setting_image_file_name+'" class="border_radius" style="display: block; width: 75px; height: 75px; object-fit: cover; object-position: center; margin-right: 15px">';
                data += '   </a>';
                data += '</div>';
             }
