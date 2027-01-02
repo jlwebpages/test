@@ -297,7 +297,8 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
             }
             else
             {
-               image_style = "style=\"display: block; width: auto; height: "+window_inner_height+"\""; alert("2");
+               alert("WIH4: "+window_inner_height+"  WCH: "+wdocument.documentElement.clientHeight);
+               image_style = "style=\"display: block; width: auto; height: "+window_inner_height+"\""; alert(":"+image_style+":");
             }
 
             if ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) > (window_inner_width) )
