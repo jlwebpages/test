@@ -293,11 +293,11 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
          {
             if (CSS.supports('height', '100dvh'))
             {
-               image_style = "style=\"display: block; width: auto; height: 100dvh\"";
+               image_style = "style=\"display: block; width: auto; height: 100dvh\""; alert("1");
             }
             else
             {
-               image_style = "style=\"display: block; width: auto; height: 100vh\"";
+               image_style = "style=\"display: block; width: auto; height: 100vh\""; alert("2");
             }
 
             if ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) > (window_inner_width) )
