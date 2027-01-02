@@ -283,13 +283,11 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
          {
             if (CSS.supports('height', '100dvh'))
             {
-               art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px\"";
-               image_style         = "style=\"display: block; width: auto; height: 100dvh\"";
+               image_style = "style=\"display: block; width: auto; height: 100dvh\"";
             }
             else
             {
-               art_container_style = "style=\"height: "+window_inner_height+"px; margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px\"";
-               image_style         = "style=\"display: block; width: auto; height: "+window_inner_height+"px\"";
+               image_style = "style=\"display: block; width: auto; height: 100vh\"";
             }
 
             if ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) > (window_inner_width) )
@@ -299,6 +297,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
                maximum_caption_width = maximum_caption_width - ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) - (window_inner_width) );
             }
 
+            art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px\"";
             caption_div_style   = "style=\"width: "+maximum_caption_width+"px; padding-top: 5px\"";
          }
 
