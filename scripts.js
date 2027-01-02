@@ -275,7 +275,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
 
          adjusted_image_width = image_width / (image_height/window_inner_height);
 
-         alert("AIW: "+adjusted_image_width+"  MCW: "+minimum_caption_width+"  ACM: "+art_container_margin*2+"  WIW: "+window_inner_width)
+         //alert("AIW: "+adjusted_image_width+"  MCW: "+minimum_caption_width+"  ACM: "+art_container_margin*2+"  WIW: "+window_inner_width)
 
          if ( (adjusted_image_width + minimum_caption_width + art_container_margin*2) > (window_inner_width) )
          {
@@ -283,7 +283,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
 
             adjusted_image_width = adjusted_image_width - ( (adjusted_image_width + minimum_caption_width + art_container_margin*2) - (window_inner_width) );
 
-            alert("AIW2: "+adjusted_image_width+"  WIW: "+window_inner_width)
+            //alert("AIW2: "+adjusted_image_width+"  WIW: "+window_inner_width)
 
             art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px; place-content: center\"";
             image_style         = "style=\"display: block; width: "+adjusted_image_width+"px\"";
@@ -293,13 +293,13 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
          {
             if (CSS.supports('height', '100dvh'))
             {
-               alert("WIH4: "+window_inner_height+"  WCH: "+document.documentElement.clientHeight);
-               image_style = "style=\"display: block; width: auto; height: 100dvh\""; alert("1");
+               //alert("WIH4: "+window_inner_height+"  WCH: "+document.documentElement.clientHeight);
+               image_style = "style=\"display: block; width: auto; height: 100dvh\""; //alert("1");
             }
             else
             {
-               alert("WIH4: "+window_inner_height+"  WCH: "+document.documentElement.clientHeight);
-               image_style = "style=\"display: block; width: auto; height: auto\""; alert(":"+image_style+":");
+               //alert("WIH4: "+window_inner_height+"  WCH: "+document.documentElement.clientHeight);
+               image_style = "style=\"display: block; width: auto; height: "+window_inner_height+"px\""; //alert(":"+image_style+":");
             }
 
             if ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) > (window_inner_width) )
@@ -309,7 +309,7 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
                maximum_caption_width = maximum_caption_width - ( (adjusted_image_width + maximum_caption_width + art_container_margin*2) - (window_inner_width) );
             }
 
-            alert("AIW3: "+adjusted_image_width+"  MCW: "+maximum_caption_width+"  WIW: "+window_inner_width)
+            //alert("AIW3: "+adjusted_image_width+"  MCW: "+maximum_caption_width+"  WIW: "+window_inner_width)
 
             art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px\"";
             caption_div_style   = "style=\"width: "+maximum_caption_width+"px; padding-top: 5px\"";
