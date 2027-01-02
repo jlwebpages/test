@@ -285,7 +285,6 @@ function display_image_with_caption(image_file_name,gallery_name,image_number)
             {
                art_container_style = "style=\"margin-left: "+art_container_margin+"px; margin-right: "+art_container_margin+"px\"";
                image_style         = "style=\"display: block; width: auto; height: 100dvh\"";
-
             }
             else
             {
